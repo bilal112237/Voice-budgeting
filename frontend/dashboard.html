@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Voice Finance AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Shared top navigation (Member 4: copy this block into reports.html, set aria-current on Reports) -->
+  <header class="topbar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">V</span> Voice Finance AI</a>
+    <nav class="nav" aria-label="Main">
+      <a href="dashboard.html" aria-current="page">Dashboard</a>
+      <a href="reports.html">Reports</a>
+      <a href="#whatsapp-link" class="nav-outline">Link WhatsApp</a>
+      <button type="button" id="logout-btn">Log out</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="muted">Record, upload or type a transaction. Review it, then save.</p>
+      </div>
+    </div>
+
+    <!-- 1. Quick summary strip -->
+    <section class="summary" aria-label="Monthly summary">
+      <div class="stat income"><div class="stat-label">Total income</div><div class="stat-value" id="total-income">Rs. 50,000</div></div>
+      <div class="stat expense"><div class="stat-label">Total expense</div><div class="stat-value" id="total-expense">Rs. 18,500</div></div>
+      <div class="stat net"><div class="stat-label">Net balance</div><div class="stat-value" id="net-balance">Rs. 31,500</div></div>
+      <form class="stat link" id="whatsapp-link" aria-label="Link WhatsApp number">
+        <label class="stat-label" for="whatsapp-number">WhatsApp number</label>
+        <div class="inline-form">
+          <input id="whatsapp-number" type="tel" inputmode="numeric" placeholder="923001234567">
+          <button type="submit" class="btn btn-primary btn-sm">Link</button>
+        </div>
+        <span class="hint">Country code, digits only. Voice notes sent there are logged here.</span>
+      </form>
+    </section>
+
+    <!-- 2. Voice input panel -->
+    <section class="card" aria-labelledby="voice-title">
+      <div class="card-head"><h2 id="voice-title">Add a transaction</h2></div>
+      <div class="voice">
+        <div class="capture">
+          <div class="recorder">
+            <button type="button" class="rec-btn" id="record-btn" aria-label="Start recording"></button>
+            <div>
+              <div class="rec-title">Record with your microphone</div>
+              <div class="rec-status" id="rec-status">Ready. Tap to start speaking.</div>
+              <div class="rec-timer" id="rec-timer">00:00</div>
+              <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+
+          <div class="divider">or</div>
+
+          <div class="upload">
+            <div class="field">
+              <label for="audio-file">Upload an audio file</label>
+              <input id="audio-file" type="file" accept=".mp3,.wav,.ogg,.m4a,.webm">
+            </div>
+            <button type="button" class="btn btn-ghost" id="parse-btn">Parse audio</button>
+            <span class="hint">Accepted: mp3, wav, ogg, m4a, webm.</span>
+          </div>
+        </div>
+
+        <!-- AI confirmation / manual entry card -->
+        <form class="confirm" id="txn-form" aria-label="Transaction details">
+          <div class="notice" id="review-notice" hidden>Please verify the amount and category before saving.</div>
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="f-transcript">What we heard</label>
+              <input id="f-transcript" type="text" readonly placeholder="Your transcript appears here after recording or upload">
+            </div>
+            <div class="field">
+              <label for="f-type">Type</label>
+              <select id="f-type">
+                <option value="expense" selected>Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-amount">Amount (Rs.)</label>
+              <input id="f-amount" type="number" min="1" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+              <label for="f-category">Category</label>
+              <select id="f-category">
+                <option>Food &amp; Drinks</option><option>Transport &amp; Fuel</option><option>Bills &amp; Utilities</option>
+                <option>Groceries</option><option>Shopping</option><option>Health</option>
+                <option>Education</option><option>Entertainment</option><option>Other Expense</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-date">Date</label>
+              <input id="f-date" type="date">
+            </div>
+            <div class="field span-2">
+              <label for="f-description">Description</label>
+              <input id="f-description" type="text" placeholder="e.g. Tea and samosas">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save transaction</button>
+            <button type="reset" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. Filters and transactions table -->
+    <section class="card" aria-labelledby="txn-title">
+      <div class="card-head">
+        <h2 id="txn-title">Transactions</h2>
+        <div class="filters">
+          <div class="field">
+            <label for="filter-month">Month</label>
+            <input id="filter-month" type="month" value="2026-12">
+          </div>
+          <div class="field">
+            <label for="filter-type">Type</label>
+            <select id="filter-type">
+              <option value="">All</option>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Source</th>
+              <th class="right">Amount</th><th>Status</th><th class="right">Actions</th>
+            </tr>
+          </thead>
+          <!-- Static sample rows. dashboard.js (Phase 2) replaces these with API data. -->
+          <tbody id="txn-body">
+            <tr>
+              <td class="num">2026-12-12</td><td><span class="badge expense">Expense</span></td>
+              <td>Transport &amp; Fuel</td><td>Petrol</td><td><span class="badge source">mic</span></td>
+              <td class="right amount expense">Rs. 1,500</td><td></td>
+              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td class="num">2026-12-11</td><td><span class="badge income">Income</span></td>
+              <td>Freelance</td><td>Logo design payment</td><td><span class="badge source">whatsapp</span></td>
+              <td class="right amount income">Rs. 5,000</td><td></td>
+              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td class="num">2026-12-10</td><td><span class="badge expense">Expense</span></td>
+              <td>Food &amp; Drinks</td><td>Chai and samosay</td><td><span class="badge source">upload</span></td>
+              <td class="right amount expense">Rs. 500</td><td><span class="badge review">Needs review</span></td>
+              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
+            </tr>
+            <tr>
+              <td class="num">2026-12-08</td><td><span class="badge expense">Expense</span></td>
+              <td>Bills &amp; Utilities</td><td>Electricity bill</td><td><span class="badge source">manual</span></td>
+              <td class="right amount expense">Rs. 8,500</td><td></td>
+              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. Edit transaction modal (opens via #edit-modal for the static demo) -->
+  <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <form class="modal-card" id="edit-form">
+      <div class="card-head"><h2 id="edit-title">Edit transaction</h2><a href="#" class="btn btn-ghost btn-sm">Close</a></div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="e-type">Type</label>
+          <select id="e-type"><option value="expense" selected>Expense</option><option value="income">Income</option></select>
+        </div>
+        <div class="field">
+          <label for="e-amount">Amount (Rs.)</label>
+          <input id="e-amount" type="number" min="1" step="0.01" value="500">
+        </div>
+        <div class="field">
+          <label for="e-category">Category</label>
+          <select id="e-category"><option selected>Food &amp; Drinks</option><option>Transport &amp; Fuel</option><option>Groceries</option></select>
+        </div>
+        <div class="field">
+          <label for="e-date">Date</label>
+          <input id="e-date" type="date" value="2026-12-10">
+        </div>
+        <div class="field span-2">
+          <label for="e-description">Description</label>
+          <input id="e-description" type="text" value="Chai and samosay">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a href="#" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Phase 2/3: scripts are added when Member 2 pushes config.js, auth.js and api.js -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> -->
+  <!-- <script src="js/config.js"></script><script src="js/auth.js"></script><script src="js/api.js"></script> -->
+  <!-- <script src="js/recorder.js"></script><script src="js/dashboard.js"></script> -->
+</body>
+</html>

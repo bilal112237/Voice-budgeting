@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Finance AI - Sign in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="auth-body">
+
+  <aside class="auth-aside">
+    <div class="brand"><span class="brand-mark">V</span> Voice Finance AI</div>
+    <div>
+      <h1>Say it. We log it.</h1>
+      <p>Speak your income and expenses in Urdu, Roman Urdu or English. Your voice becomes a clean, categorised transaction.</p>
+    </div>
+    <div class="sample" aria-hidden="true">
+      <q>aaj dedh hazar rupay petrol dalwaya</q>
+      <div class="arrow"></div>
+      <div class="out"><span>Transport &amp; Fuel</span><span class="num">Rs. 1,500</span></div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <!-- CSS-only tab switch: radios must stay siblings before .auth-card -->
+    <input class="tab-radio" type="radio" name="auth-tab" id="tab-login" checked>
+    <input class="tab-radio" type="radio" name="auth-tab" id="tab-signup">
+
+    <section class="card auth-card" aria-labelledby="auth-title">
+      <h2 id="auth-title" class="login-only">Welcome back</h2>
+      <h2 class="signup-only">Create your account</h2>
+      <p class="muted login-only">Sign in to see your transactions.</p>
+      <p class="muted signup-only">It takes under a minute.</p>
+
+      <div class="tabs" role="presentation">
+        <label for="tab-login">Log in</label>
+        <label for="tab-signup">Sign up</label>
+      </div>
+
+      <form id="auth-form" class="auth-form" novalidate>
+        <div class="field signup-only">
+          <label for="full-name">Full name</label>
+          <input id="full-name" name="full_name" type="text" autocomplete="name" placeholder="John Doe">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+        <p id="form-error" class="form-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block login-only">Log in</button>
+        <button type="submit" class="btn btn-primary btn-block signup-only">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Phase 3: uncomment once Member 2 pushes config.js and auth.js -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> -->
+  <!-- <script src="js/config.js"></script> -->
+  <!-- <script src="js/auth.js"></script> -->
+</body>
+</html>
