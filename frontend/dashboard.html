@@ -41,7 +41,7 @@
           <input id="whatsapp-number" type="tel" inputmode="numeric" placeholder="923001234567">
           <button type="submit" class="btn btn-primary btn-sm">Link</button>
         </div>
-        <span class="hint">Country code, digits only. Voice notes sent there are logged here.</span>
+        <span class="hint" id="wa-msg">Country code, digits only. Voice notes sent there are logged here.</span>
       </form>
     </section>
 
@@ -69,6 +69,7 @@
             </div>
             <button type="button" class="btn btn-ghost" id="parse-btn">Parse audio</button>
             <span class="hint">Accepted: mp3, wav, ogg, m4a, webm.</span>
+            <p class="hint" id="parse-msg" role="status"></p>
           </div>
         </div>
 
@@ -108,6 +109,7 @@
               <input id="f-description" type="text" placeholder="e.g. Tea and samosas">
             </div>
           </div>
+          <p class="form-error" id="form-msg" role="alert"></p>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Save transaction</button>
             <button type="reset" class="btn btn-ghost">Clear</button>
@@ -144,34 +146,9 @@
               <th class="right">Amount</th><th>Status</th><th class="right">Actions</th>
             </tr>
           </thead>
-          <!-- Static sample rows. dashboard.js (Phase 2) replaces these with API data. -->
-          <tbody id="txn-body">
-            <tr>
-              <td class="num">2026-12-12</td><td><span class="badge expense">Expense</span></td>
-              <td>Transport &amp; Fuel</td><td>Petrol</td><td><span class="badge source">mic</span></td>
-              <td class="right amount expense">Rs. 1,500</td><td></td>
-              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
-            </tr>
-            <tr>
-              <td class="num">2026-12-11</td><td><span class="badge income">Income</span></td>
-              <td>Freelance</td><td>Logo design payment</td><td><span class="badge source">whatsapp</span></td>
-              <td class="right amount income">Rs. 5,000</td><td></td>
-              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
-            </tr>
-            <tr>
-              <td class="num">2026-12-10</td><td><span class="badge expense">Expense</span></td>
-              <td>Food &amp; Drinks</td><td>Chai and samosay</td><td><span class="badge source">upload</span></td>
-              <td class="right amount expense">Rs. 500</td><td><span class="badge review">Needs review</span></td>
-              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
-            </tr>
-            <tr>
-              <td class="num">2026-12-08</td><td><span class="badge expense">Expense</span></td>
-              <td>Bills &amp; Utilities</td><td>Electricity bill</td><td><span class="badge source">manual</span></td>
-              <td class="right amount expense">Rs. 8,500</td><td></td>
-              <td><div class="actions"><a href="#edit-modal" class="btn btn-ghost btn-sm">Edit</a><button type="button" class="btn btn-danger btn-sm">Delete</button></div></td>
-            </tr>
-          </tbody>
+          <tbody id="txn-body"></tbody>
         </table>
+        <div class="empty" id="empty-state" hidden>No transactions for this month yet. Record, upload or type one above.</div>
       </div>
     </section>
   </main>
@@ -179,7 +156,7 @@
   <!-- 4. Edit transaction modal (opens via #edit-modal for the static demo) -->
   <div class="modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-title">
     <form class="modal-card" id="edit-form">
-      <div class="card-head"><h2 id="edit-title">Edit transaction</h2><a href="#" class="btn btn-ghost btn-sm">Close</a></div>
+      <div class="card-head"><h2 id="edit-title">Edit transaction</h2><a href="#" class="btn btn-ghost btn-sm" data-close>Close</a></div>
       <div class="form-grid">
         <div class="field">
           <label for="e-type">Type</label>
@@ -204,14 +181,14 @@
       </div>
       <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save changes</button>
-        <a href="#" class="btn btn-ghost">Cancel</a>
+        <a href="#" class="btn btn-ghost" data-close>Cancel</a>
       </div>
     </form>
   </div>
 
-  <!-- Phase 2/3: scripts are added when Member 2 pushes config.js, auth.js and api.js -->
-  <!-- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> -->
-  <!-- <script src="js/config.js"></script><script src="js/auth.js"></script><script src="js/api.js"></script> -->
-  <!-- <script src="js/recorder.js"></script><script src="js/dashboard.js"></script> -->
+  <!-- Phase 3: add these BEFORE recorder.js once Member 2 pushes them:
+       supabase-js CDN, js/config.js, js/auth.js, js/api.js -->
+  <script src="js/recorder.js"></script>
+  <script src="js/dashboard.js"></script>
 </body>
 </html>

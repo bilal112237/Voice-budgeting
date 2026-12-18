@@ -212,3 +212,7 @@ input[readonly] { background: #f6f8fb; color: var(--ink-soft); }
   .table-wrap { margin: 0 -16px -16px; }
 }
 @media (prefers-reduced-motion: reduce) { .rec-btn.recording { animation: none; } * { transition: none !important; } }
+
+.form-ok { color: var(--income); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.rec-btn:disabled { opacity: 0.6; cursor: not-allowed; }
