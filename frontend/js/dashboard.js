@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const API = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://127.0.0.1:5000/api";
+  const API = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "https://voice-budgeting.vercel.app/api";
   const FALLBACK_CATEGORIES = {
     expense: ["Food & Drinks", "Transport & Fuel", "Bills & Utilities", "Groceries", "Shopping", "Health", "Education", "Entertainment", "Other Expense"],
     income: ["Salary", "Freelance", "Allowance", "Business", "Other Income"],

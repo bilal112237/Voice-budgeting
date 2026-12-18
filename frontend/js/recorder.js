@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const API = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://127.0.0.1:5000/api";
+  const API = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "https://voice-budgeting.vercel.app/api";
   const MAX_SECONDS = 60;
   const MAX_UPLOAD_MB = 25;
   const $ = (id) => document.getElementById(id);
