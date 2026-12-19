@@ -2,108 +2,66 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Reports — Voice Finance AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
-  <style>
-    .reports-wrap { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    .reports-header {
-      display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem;
-    }
-    .reports-header h1 { margin: 0; font-size: 1.5rem; }
-    .month-picker { display: flex; align-items: center; gap: 0.6rem; }
-    .month-picker label { font-size: 0.9rem; font-weight: 600; }
-    .month-picker input[type="month"] {
-      padding: 0.45rem 0.75rem; border-radius: 8px;
-      border: 1px solid #cbd5e1; font-size: 0.95rem;
-    }
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem; margin-bottom: 1.5rem;
-    }
-    .kpi-card {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
-      padding: 1.15rem 1.25rem;
-    }
-    .kpi-card .label { font-size: 0.85rem; color: #64748b; margin-bottom: 0.35rem; }
-    .kpi-card .value { font-size: 1.45rem; font-weight: 700; }
-    .kpi-card .value.income { color: #15803d; }
-    .kpi-card .value.expense { color: #b91c1c; }
-    .charts-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.25rem;
-    }
-    .chart-card {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
-      padding: 1.25rem; display: flex; flex-direction: column;
-    }
-    .chart-card h2 { margin: 0 0 0.25rem; font-size: 1.05rem; }
-    .chart-card .sub { margin: 0 0 1rem; font-size: 0.85rem; color: #64748b; }
-    .chart-box { position: relative; height: 300px; width: 100%; }
-    .chart-empty {
-      display: flex; align-items: center; justify-content: center;
-      height: 300px; color: #64748b; font-size: 0.95rem; text-align: center;
-    }
-    .status-banner { margin-bottom: 1rem; font-size: 0.9rem; }
-  </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-inner" style="max-width:1120px;margin:0 auto;padding:0.85rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;">
-      <a href="dashboard.html" class="brand" style="font-weight:700;text-decoration:none;">Voice Finance AI</a>
-      <nav style="display:flex;align-items:center;gap:0.75rem;">
-        <a href="dashboard.html" class="btn btn-ghost btn-sm">Dashboard</a>
-        <a href="reports.html" class="btn btn-sm" aria-current="page">Reports</a>
-        <button id="logout-btn" type="button" class="btn btn-ghost btn-sm">Log out</button>
-      </nav>
-    </div>
+    <a class="brand" href="dashboard.html"><span class="brand-mark">V</span> Voice Finance AI</a>
+    <nav class="nav" aria-label="Main">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="reports.html" aria-current="page">Reports</a>
+      <a href="dashboard.html#whatsapp-link" class="nav-outline">Link WhatsApp</a>
+      <button type="button" id="logout-btn">Log out</button>
+    </nav>
   </header>
 
-  <main class="reports-wrap">
-    <div class="reports-header">
+  <main class="container">
+    <div class="page-head">
       <div>
         <h1>Monthly Reports</h1>
-        <p id="report-subtitle" style="margin:0.25rem 0 0;color:#64748b;font-size:0.9rem;">
-          Income, expenses, and category breakdown
-        </p>
+        <p class="muted">Income, expenses, and spending breakdown by category.</p>
       </div>
       <div class="month-picker">
-        <label for="report-month">Month:</label>
+        <label for="report-month">Month</label>
         <input id="report-month" type="month" />
       </div>
     </div>
 
-    <div id="report-error" class="form-error status-banner" hidden></div>
+    <div id="report-error" class="form-error" hidden></div>
 
-    <section class="kpi-grid" aria-label="Monthly totals">
-      <div class="kpi-card">
-        <div class="label">Total Income</div>
-        <div id="r-total-income" class="value income">Rs. 0</div>
+    <section class="summary-3" aria-label="Monthly totals">
+      <div class="stat income">
+        <div class="stat-label">Total income</div>
+        <div id="r-total-income" class="stat-value">Rs. 0</div>
       </div>
-      <div class="kpi-card">
-        <div class="label">Total Expense</div>
-        <div id="r-total-expense" class="value expense">Rs. 0</div>
+      <div class="stat expense">
+        <div class="stat-label">Total expense</div>
+        <div id="r-total-expense" class="stat-value">Rs. 0</div>
       </div>
-      <div class="kpi-card">
-        <div class="label">Net Balance</div>
-        <div id="r-net-balance" class="value">Rs. 0</div>
+      <div class="stat net">
+        <div class="stat-label">Net balance</div>
+        <div id="r-net-balance" class="stat-value">Rs. 0</div>
       </div>
     </section>
 
     <section class="charts-grid">
-      <article class="chart-card">
+      <article class="card chart-card">
         <h2>Expenses by Category</h2>
-        <p class="sub">Share of spending across locked categories</p>
+        <p class="chart-sub">Share of spending across locked categories</p>
         <div id="category-empty" class="chart-empty" hidden>No expenses recorded for this month.</div>
         <div id="category-box" class="chart-box">
           <canvas id="category-chart"></canvas>
         </div>
       </article>
 
-      <article class="chart-card">
+      <article class="card chart-card">
         <h2>Daily Income vs. Expense</h2>
-        <p class="sub">Day-by-day cash flow for the selected month</p>
+        <p class="chart-sub">Day-by-day cash flow for the selected month</p>
         <div id="daily-empty" class="chart-empty" hidden>No transactions recorded for this month.</div>
         <div id="daily-box" class="chart-box">
           <canvas id="daily-chart"></canvas>
