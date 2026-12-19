@@ -7,9 +7,7 @@ from typing import Optional
 
 from flask import g, jsonify, request
 from supabase import Client, create_client
-from supabase.lib.client_options import ClientOptions
 
-_SERVER_OPTIONS = ClientOptions(auto_refresh_token=False, persist_session=False)
 _MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
@@ -24,13 +22,13 @@ def _get_env_pair(key_env: str) -> tuple[str, str]:
 def get_public_client() -> Client:
     """Client using the publishable/anon key (respects RLS)."""
     url, key = _get_env_pair("SUPABASE_ANON_KEY")
-    return create_client(url, key, options=_SERVER_OPTIONS)
+    return create_client(url, key)
 
 
 def get_admin_client() -> Client:
     """Trusted server-only client using the secret/service_role key (bypasses RLS)."""
     url, key = _get_env_pair("SUPABASE_SERVICE_ROLE_KEY")
-    return create_client(url, key, options=_SERVER_OPTIONS)
+    return create_client(url, key)
 
 
 def normalize_phone(phone: str) -> str:
