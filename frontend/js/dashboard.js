@@ -1,11 +1,11 @@
-/* dashboard.js - Member 3 (+ Member 2 wires api.js in Phase 3)
-   Renders summary, table, confirmation card, edit modal. Data comes from `store`,
-   which is a mock for Phase 2. PHASE 3: replace the body of each store method with the
-   matching api.js call (getTransactions, createTransaction, updateTransaction, deleteTransaction). */
+/* dashboard.js - Wired to live Flask + Supabase API (Phase 3) */
 (function () {
   "use strict";
 
-  const API = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "https://voice-budgeting.vercel.app/api";
+  const API =
+    (typeof CONFIG !== "undefined" && CONFIG.API_BASE_URL) ||
+    (typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "https://voice-budgeting.vercel.app/api");
+
   const FALLBACK_CATEGORIES = {
     expense: ["Food & Drinks", "Transport & Fuel", "Bills & Utilities", "Groceries", "Shopping", "Health", "Education", "Entertainment", "Other Expense"],
     income: ["Salary", "Freelance", "Allowance", "Business", "Other Income"],
@@ -28,27 +28,21 @@
     return n;
   }
 
-  /* ---------- Data store (mock for Phase 2) ---------- */
-  let nextId = 100;
-  const mock = [
-    { id: 1, type: "expense", amount: 1500, category: "Transport & Fuel", description: "Petrol", source: "mic", needs_review: false, transaction_date: thisMonth() + "-12" },
-    { id: 2, type: "income", amount: 50000, category: "Freelance", description: "Website project payment", source: "whatsapp", needs_review: false, transaction_date: thisMonth() + "-11" },
-    { id: 3, type: "expense", amount: 500, category: "Food & Drinks", description: "Chai and samosay", source: "upload", needs_review: true, transaction_date: thisMonth() + "-10" },
-    { id: 4, type: "expense", amount: 8500, category: "Bills & Utilities", description: "Electricity bill", source: "manual", needs_review: false, transaction_date: thisMonth() + "-08" },
-    { id: 5, type: "expense", amount: 2200, category: "Groceries", description: "Monthly ration", source: "manual", needs_review: false, transaction_date: "2026-11-28" },
-  ];
+  /* ---------- Live Data Store (via api.js -> Flask -> Supabase) ---------- */
   const store = {
     async list({ month }) {
-      return mock.filter((r) => r.transaction_date.startsWith(month))
-        .sort((a, b) => b.transaction_date.localeCompare(a.transaction_date) || b.id - a.id);
+      return await fetchTransactions({ month });
     },
-    async create(data) { const row = { ...data, id: ++nextId }; mock.push(row); return row; },
+    async create(data) {
+      const normalizedSource = data.source === "manual" ? "manual" : "web";
+      return await createTransaction({ ...data, source: normalizedSource });
+    },
     async update(id, data) {
-      const row = mock.find((r) => r.id === id);
-      Object.assign(row, data, { needs_review: false });
-      return row;
+      return await updateTransaction(id, { ...data, needs_review: false });
     },
-    async remove(id) { mock.splice(mock.findIndex((r) => r.id === id), 1); },
+    async remove(id) {
+      await deleteTransaction(id);
+    },
   };
 
   /* ---------- Categories ---------- */
@@ -65,7 +59,7 @@
     select.replaceChildren();
     const list = categories[type] || [];
     list.forEach((c) => { const o = el("option", "", c); o.value = c; select.appendChild(o); });
-    if (selected && !list.includes(selected)) { // keep an unknown AI category visible instead of dropping it
+    if (selected && !list.includes(selected)) {
       const o = el("option", "", selected); o.value = selected; select.appendChild(o);
     }
     if (selected) select.value = selected;
@@ -75,19 +69,24 @@
   async function refresh() {
     const month = $("filter-month").value || thisMonth();
     const type = $("filter-type").value;
-    const all = await store.list({ month });
+    try {
+      const all = await store.list({ month });
 
-    const income = all.filter((r) => r.type === "income").reduce((s, r) => s + Number(r.amount), 0);
-    const expense = all.filter((r) => r.type === "expense").reduce((s, r) => s + Number(r.amount), 0);
-    $("total-income").textContent = money(income);
-    $("total-expense").textContent = money(expense);
-    $("net-balance").textContent = money(income - expense);
+      const income = all.filter((r) => r.type === "income").reduce((s, r) => s + Number(r.amount), 0);
+      const expense = all.filter((r) => r.type === "expense").reduce((s, r) => s + Number(r.amount), 0);
+      $("total-income").textContent = money(income);
+      $("total-expense").textContent = money(expense);
+      $("net-balance").textContent = money(income - expense);
 
-    const rows = type ? all.filter((r) => r.type === type) : all;
-    const body = $("txn-body");
-    body.replaceChildren();
-    $("empty-state").hidden = rows.length > 0;
-    rows.forEach((r) => body.appendChild(buildRow(r)));
+      const rows = type ? all.filter((r) => r.type === type) : all;
+      const body = $("txn-body");
+      body.replaceChildren();
+      $("empty-state").hidden = rows.length > 0;
+      rows.forEach((r) => body.appendChild(buildRow(r)));
+    } catch (err) {
+      console.error("Failed to load transactions:", err);
+      setMessage("Could not load transactions: " + err.message);
+    }
   }
 
   function buildRow(r) {
@@ -119,7 +118,7 @@
 
   function handleParsed(d) {
     const type = d.type === "income" ? "income" : "expense";
-    pending = { source: d.source || "mic", transcript: d.transcript || null, confidence: d.confidence ?? null, needs_review: !!d.needs_review };
+    pending = { source: d.source || "web", transcript: d.transcript || null, confidence: d.confidence ?? null, needs_review: !!d.needs_review };
     $("f-transcript").value = d.transcript || "";
     $("f-type").value = type;
     fillCategories($("f-category"), type, d.category);
@@ -143,18 +142,26 @@
     const amount = parseFloat($("f-amount").value);
     if (!(amount > 0)) { setMessage("Enter an amount greater than zero."); return; }
     const payload = {
-      type: $("f-type").value, amount, category: $("f-category").value,
-      description: $("f-description").value.trim(), transaction_date: $("f-date").value || today(),
-      source: pending.source, raw_transcript: pending.transcript, confidence: pending.confidence,
+      type: $("f-type").value,
+      amount,
+      category: $("f-category").value,
+      description: $("f-description").value.trim(),
+      transaction_date: $("f-date").value || today(),
+      source: pending.source,
+      raw_transcript: pending.transcript,
+      confidence: pending.confidence,
       needs_review: false, // the user just reviewed it
     };
     try {
       await store.create(payload);
-      $("txn-form").reset(); resetCard();
+      $("txn-form").reset();
+      resetCard();
       setMessage("Transaction saved.", true);
       $("filter-month").value = payload.transaction_date.slice(0, 7);
       await refresh();
-    } catch (err) { setMessage("Could not save: " + err.message); }
+    } catch (err) {
+      setMessage("Could not save: " + err.message);
+    }
   }
 
   /* ---------- Edit modal ---------- */
@@ -168,60 +175,20 @@
     $("edit-modal").classList.add("open");
     $("e-amount").focus();
   }
-  function closeEdit() { $("edit-modal").classList.remove("open"); editingId = null; if (location.hash === "#edit-modal") history.replaceState(null, "", location.pathname); }
+  function closeEdit() {
+    $("edit-modal").classList.remove("open");
+    editingId = null;
+    if (location.hash === "#edit-modal") history.replaceState(null, "", location.pathname);
+  }
 
   async function saveEdit(e) {
     e.preventDefault();
     const amount = parseFloat($("e-amount").value);
     if (!(amount > 0)) { $("e-amount").focus(); return; }
-    await store.update(editingId, {
-      type: $("e-type").value, amount, category: $("e-category").value,
-      description: $("e-description").value.trim(), transaction_date: $("e-date").value,
-    });
-    closeEdit();
-    await refresh();
-  }
-
-  async function removeRow(r) {
-    if (!confirm("Delete this " + r.category + " transaction of " + money(r.amount) + "?")) return;
-    await store.remove(r.id);
-    await refresh();
-  }
-
-  /* ---------- WhatsApp link ---------- */
-  function linkWhatsApp(e) {
-    e.preventDefault();
-    const digits = $("whatsapp-number").value.replace(/\D/g, "");
-    const msg = $("wa-msg");
-    if (digits.length < 10 || digits.length > 15) { msg.textContent = "Enter the full number with country code, e.g. 923001234567."; msg.className = "form-error"; return; }
-    $("whatsapp-number").value = digits;
-    // PHASE 3: await linkWhatsAppNumber(digits);
-    msg.textContent = "Number " + digits + " ready to link."; msg.className = "hint";
-  }
-
-  /* ---------- Init ---------- */
-  async function init() {
-    // PHASE 3: await requireAuth();
-    $("filter-month").value = thisMonth();
-    $("f-date").value = today();
-    await loadCategories();
-    fillCategories($("f-category"), $("f-type").value);
-
-    $("f-type").addEventListener("change", () => fillCategories($("f-category"), $("f-type").value));
-    $("e-type").addEventListener("change", () => fillCategories($("e-category"), $("e-type").value));
-    $("txn-form").addEventListener("submit", saveCard);
-    $("txn-form").addEventListener("reset", resetCard);
-    $("edit-form").addEventListener("submit", saveEdit);
-    $("filter-month").addEventListener("change", refresh);
-    $("filter-type").addEventListener("change", refresh);
-    $("whatsapp-link").addEventListener("submit", linkWhatsApp);
-    document.querySelectorAll("[data-close]").forEach((n) => n.addEventListener("click", (ev) => { ev.preventDefault(); closeEdit(); }));
-    $("edit-modal").addEventListener("click", (ev) => { if (ev.target === $("edit-modal")) closeEdit(); });
-    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeEdit(); });
-    $("logout-btn").addEventListener("click", () => { /* PHASE 3: await signOut(); */ location.href = "index.html"; });
-
-    VoiceInput.init({ onResult: handleParsed });
-    await refresh();
-  }
-  document.addEventListener("DOMContentLoaded", init);
-})();
+    try {
+      await store.update(editingId, {
+        type: $("e-type").value,
+        amount,
+        category: $("e-category").value,
+        description: $("e-description").value.trim(),
+        transaction_date: $("e-date").value,
