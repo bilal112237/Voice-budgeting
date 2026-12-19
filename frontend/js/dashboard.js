@@ -33,10 +33,12 @@
     async list({ month }) {
       return await fetchTransactions({ month });
     },
-    async create(data) {
-      const normalizedSource = data.source === "manual" ? "manual" : "web";
-      return await createTransaction({ ...data, source: normalizedSource });
-    },
+async create(data) {
+  const normalizedSource = ["manual", "mic", "upload"].includes(data.source)
+    ? data.source
+    : "manual";
+  return await createTransaction({ ...data, source: normalizedSource });
+},
     async update(id, data) {
       return await updateTransaction(id, { ...data, needs_review: false });
     },
@@ -118,7 +120,7 @@
 
   function handleParsed(d) {
     const type = d.type === "income" ? "income" : "expense";
-    pending = { source: d.source || "web", transcript: d.transcript || null, confidence: d.confidence ?? null, needs_review: !!d.needs_review };
+    pending = { source: d.source || "mic", transcript: d.transcript || null, confidence: d.confidence ?? null, needs_review: !!d.needs_review };
     $("f-transcript").value = d.transcript || "";
     $("f-type").value = type;
     fillCategories($("f-category"), type, d.category);
