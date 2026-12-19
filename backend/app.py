@@ -8,6 +8,7 @@ from routes.reports import reports_bp
 from routes.voice import voice_bp
 from routes.whatsapp import whatsapp_bp
 
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",

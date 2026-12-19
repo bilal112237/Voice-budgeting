@@ -4,6 +4,7 @@ from config import Config
 from services.asr_service import transcribe_audio
 from services.nlu_service import extract_transaction
 from services.whatsapp_service import download_media, send_text_message
+from services.supabase_client import save_whatsapp_transaction_by_phone
 
 logger = logging.getLogger(__name__)
 whatsapp_bp = Blueprint("whatsapp", __name__)
@@ -11,19 +12,30 @@ whatsapp_bp = Blueprint("whatsapp", __name__)
 
 def _save_whatsapp_transaction(phone_number: str, parsed: dict) -> bool:
     """
-    Temporary DB stub until Member 2 finishes Supabase integration.
-    Later: look up user_id in `profiles` by whatsapp_number and insert into `transactions`.
+    Look up user_id in `profiles` by whatsapp_number and insert into `transactions`.
+    Returns True if saved to Supabase, False if the number is unlinked or insert failed.
     """
-    logger.info(
-        "[DB STUB] WhatsApp transaction from %s: type=%s amount=%s category=%s desc=%s review=%s",
-        phone_number,
-        parsed.get("type"),
-        parsed.get("amount"),
-        parsed.get("category"),
-        parsed.get("description"),
-        parsed.get("needs_review"),
-    )
-    return False
+    try:
+        saved = save_whatsapp_transaction_by_phone(phone_number, parsed)
+        if saved is None:
+            logger.info(
+                "WhatsApp number %s is not linked to any profile; skipping DB save.",
+                phone_number,
+            )
+            return False
+
+        logger.info(
+            "Saved WhatsApp transaction %s for %s: type=%s amount=%s category=%s",
+            saved.get("id"),
+            phone_number,
+            parsed.get("type"),
+            parsed.get("amount"),
+            parsed.get("category"),
+        )
+        return True
+    except Exception:
+        logger.exception("Failed to save WhatsApp transaction for %s", phone_number)
+        return False
 
 
 def _format_reply(parsed: dict, saved_to_db: bool) -> str:

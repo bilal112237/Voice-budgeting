@@ -1,7 +1,7 @@
 Flask>=3.0.0
 flask-cors>=5.0.0
 python-dotenv>=1.0.1
-supabase>=2.10.0
+supabase>=2.34,<3
 groq>=0.13.0
 requests>=2.32.0
 gunicorn>=23.0.0
