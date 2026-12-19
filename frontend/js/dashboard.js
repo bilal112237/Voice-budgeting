@@ -192,3 +192,90 @@
         category: $("e-category").value,
         description: $("e-description").value.trim(),
         transaction_date: $("e-date").value,
+      });
+      closeEdit();
+      await refresh();
+    } catch (err) {
+      alert("Could not update transaction: " + err.message);
+    }
+  }
+
+  async function removeRow(r) {
+    if (!confirm("Delete this " + r.category + " transaction of " + money(r.amount) + "?")) return;
+    try {
+      await store.remove(r.id);
+      await refresh();
+    } catch (err) {
+      alert("Could not delete transaction: " + err.message);
+    }
+  }
+
+  /* ---------- WhatsApp link ---------- */
+  async function loadProfile() {
+    try {
+      const profile = await fetchProfile();
+      if (profile && profile.whatsapp_number) {
+        $("whatsapp-number").value = profile.whatsapp_number;
+        const msg = $("wa-msg");
+        msg.textContent = "Linked: " + profile.whatsapp_number;
+        msg.className = "form-error form-ok";
+      }
+    } catch (err) {
+      console.error("Failed to load profile:", err);
+    }
+  }
+
+  async function linkWhatsApp(e) {
+    e.preventDefault();
+    const digits = $("whatsapp-number").value.replace(/\D/g, "");
+    const msg = $("wa-msg");
+    if (digits.length < 10 || digits.length > 15) {
+      msg.textContent = "Enter the full number with country code, e.g. 923001234567.";
+      msg.className = "form-error";
+      return;
+    }
+    $("whatsapp-number").value = digits;
+    msg.textContent = "Saving...";
+    msg.className = "hint";
+    try {
+      await saveWhatsAppNumber(digits);
+      msg.textContent = "Linked: " + digits + ". Voice notes from this number will appear here.";
+      msg.className = "form-error form-ok";
+    } catch (err) {
+      msg.textContent = "Could not link number: " + err.message;
+      msg.className = "form-error";
+    }
+  }
+
+  /* ---------- Init ---------- */
+  async function init() {
+    const token = await getAccessToken();
+    if (!token) {
+      location.href = "index.html";
+      return;
+    }
+
+    $("filter-month").value = thisMonth();
+    $("f-date").value = today();
+    await loadCategories();
+    fillCategories($("f-category"), $("f-type").value);
+
+    $("f-type").addEventListener("change", () => fillCategories($("f-category"), $("f-type").value));
+    $("e-type").addEventListener("change", () => fillCategories($("e-category"), $("e-type").value));
+    $("txn-form").addEventListener("submit", saveCard);
+    $("txn-form").addEventListener("reset", resetCard);
+    $("edit-form").addEventListener("submit", saveEdit);
+    $("filter-month").addEventListener("change", refresh);
+    $("filter-type").addEventListener("change", refresh);
+    $("whatsapp-link").addEventListener("submit", linkWhatsApp);
+    document.querySelectorAll("[data-close]").forEach((n) => n.addEventListener("click", (ev) => { ev.preventDefault(); closeEdit(); }));
+    $("edit-modal").addEventListener("click", (ev) => { if (ev.target === $("edit-modal")) closeEdit(); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeEdit(); });
+    $("logout-btn").addEventListener("click", async () => { await logoutUser(); });
+
+    VoiceInput.init({ onResult: handleParsed });
+    await Promise.all([refresh(), loadProfile()]);
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
