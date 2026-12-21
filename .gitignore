@@ -5,6 +5,10 @@ __pycache__/
 *.pyc
 *.pyo
 
+#evaluation
+evaluation/.venv/
+evaluation/baseline_model.joblib
+
 # Secrets
 .env
 backend/.env

@@ -1,0 +1,1171 @@
+{
+  "model": "sklearn_tfidf_word_char_logreg_regex",
+  "conf_threshold": 0.45,
+  "total_cases": 40,
+  "parseable_cases": 34,
+  "review_cases": 6,
+  "metrics": {
+    "type_accuracy": 0.9412,
+    "category_accuracy": 0.7941,
+    "amount_accuracy": 0.8529,
+    "needs_review": {
+      "tp": 6,
+      "fp": 34,
+      "fn": 0,
+      "precision": 0.15,
+      "recall": 1.0,
+      "f1": 0.2609
+    },
+    "avg_latency_ms": 0.757,
+    "p95_latency_ms": 1.027
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.25,
+      "tp": 6,
+      "fp": 31,
+      "fn": 0,
+      "precision": 0.1622,
+      "recall": 1.0,
+      "f1": 0.2791
+    },
+    {
+      "threshold": 0.35,
+      "tp": 6,
+      "fp": 34,
+      "fn": 0,
+      "precision": 0.15,
+      "recall": 1.0,
+      "f1": 0.2609
+    },
+    {
+      "threshold": 0.45,
+      "tp": 6,
+      "fp": 34,
+      "fn": 0,
+      "precision": 0.15,
+      "recall": 1.0,
+      "f1": 0.2609
+    },
+    {
+      "threshold": 0.55,
+      "tp": 6,
+      "fp": 34,
+      "fn": 0,
+      "precision": 0.15,
+      "recall": 1.0,
+      "f1": 0.2609
+    },
+    {
+      "threshold": 0.65,
+      "tp": 6,
+      "fp": 34,
+      "fn": 0,
+      "precision": 0.15,
+      "recall": 1.0,
+      "f1": 0.2609
+    }
+  ],
+  "by_bucket": {
+    "ambiguous_noisy": {
+      "total": 6,
+      "parseable": 0,
+      "type_acc": null,
+      "category_acc": null,
+      "amount_acc": null,
+      "review_match_acc": 1.0
+    },
+    "clean_english": {
+      "total": 6,
+      "parseable": 6,
+      "type_acc": 1.0,
+      "category_acc": 0.6667,
+      "amount_acc": 1.0,
+      "review_match_acc": 0.0
+    },
+    "code_switched": {
+      "total": 8,
+      "parseable": 8,
+      "type_acc": 1.0,
+      "category_acc": 0.875,
+      "amount_acc": 1.0,
+      "review_match_acc": 0.0
+    },
+    "number_edge_cases": {
+      "total": 6,
+      "parseable": 6,
+      "type_acc": 1.0,
+      "category_acc": 1.0,
+      "amount_acc": 0.1667,
+      "review_match_acc": 0.0
+    },
+    "roman_urdu": {
+      "total": 8,
+      "parseable": 8,
+      "type_acc": 0.875,
+      "category_acc": 0.875,
+      "amount_acc": 1.0,
+      "review_match_acc": 0.0
+    },
+    "urdu_script": {
+      "total": 6,
+      "parseable": 6,
+      "type_acc": 0.8333,
+      "category_acc": 0.5,
+      "amount_acc": 1.0,
+      "review_match_acc": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Food & Drinks",
+      "Transport & Fuel",
+      "Bills & Utilities",
+      "Groceries",
+      "Shopping",
+      "Health",
+      "Education",
+      "Entertainment",
+      "Other Expense",
+      "Salary",
+      "Freelance",
+      "Allowance",
+      "Business",
+      "Other Income"
+    ],
+    "matrix": [
+      [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "failure_count": 34,
+  "failures": [
+    {
+      "id": 1,
+      "bucket": "clean_english",
+      "language": "en",
+      "input_text": "Paid 750 for lunch at the canteen",
+      "expected": {
+        "type": "expense",
+        "amount": 750,
+        "category": "Food & Drinks",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 750.0,
+        "category": "Food & Drinks",
+        "confidence": 0.2095,
+        "needs_review": true,
+        "latency_ms": 2.153
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 2,
+      "bucket": "clean_english",
+      "language": "en",
+      "input_text": "Filled up my car with 3000 worth of fuel",
+      "expected": {
+        "type": "expense",
+        "amount": 3000,
+        "category": "Transport & Fuel",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 3000.0,
+        "category": "Transport & Fuel",
+        "confidence": 0.1526,
+        "needs_review": true,
+        "latency_ms": 0.885
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 3,
+      "bucket": "clean_english",
+      "language": "en",
+      "input_text": "Paid 1400 for internet subscription this month",
+      "expected": {
+        "type": "expense",
+        "amount": 1400,
+        "category": "Bills & Utilities",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 1400.0,
+        "category": "Education",
+        "confidence": 0.1105,
+        "needs_review": true,
+        "latency_ms": 0.708
+      },
+      "errors": [
+        "category",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 4,
+      "bucket": "clean_english",
+      "language": "en",
+      "input_text": "Bought apples and tomatoes for 820",
+      "expected": {
+        "type": "expense",
+        "amount": 820,
+        "category": "Groceries",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 820.0,
+        "category": "Groceries",
+        "confidence": 0.1286,
+        "needs_review": true,
+        "latency_ms": 0.697
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 5,
+      "bucket": "clean_english",
+      "language": "en",
+      "input_text": "Received my monthly salary of 75000 today",
+      "expected": {
+        "type": "income",
+        "amount": 75000,
+        "category": "Salary",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 75000.0,
+        "category": "Salary",
+        "confidence": 0.3464,
+        "needs_review": true,
+        "latency_ms": 0.674
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 6,
+      "bucket": "clean_english",
+      "language": "en",
+      "input_text": "Earned 18000 from a freelance writing task",
+      "expected": {
+        "type": "income",
+        "amount": 18000,
+        "category": "Freelance",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 18000.0,
+        "category": "Other Income",
+        "confidence": 0.1092,
+        "needs_review": true,
+        "latency_ms": 0.692
+      },
+      "errors": [
+        "category",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 7,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Doston ke sath chai paratha kiya 450 ka",
+      "expected": {
+        "type": "expense",
+        "amount": 450,
+        "category": "Food & Drinks",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 450.0,
+        "category": "Food & Drinks",
+        "confidence": 0.2151,
+        "needs_review": true,
+        "latency_ms": 0.686
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 8,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Bike mein petrol dalwaya 900 ka",
+      "expected": {
+        "type": "expense",
+        "amount": 900,
+        "category": "Transport & Fuel",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 900.0,
+        "category": "Transport & Fuel",
+        "confidence": 0.1647,
+        "needs_review": true,
+        "latency_ms": 0.664
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 9,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Bijli ka bill jama karwaya 6400",
+      "expected": {
+        "type": "expense",
+        "amount": 6400,
+        "category": "Bills & Utilities",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 6400.0,
+        "category": "Bills & Utilities",
+        "confidence": 0.2634,
+        "needs_review": true,
+        "latency_ms": 0.645
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 10,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Ghar ke liye aata aur chawal liye 2600 ke",
+      "expected": {
+        "type": "expense",
+        "amount": 2600,
+        "category": "Groceries",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 2600.0,
+        "category": "Allowance",
+        "confidence": 0.1078,
+        "needs_review": true,
+        "latency_ms": 0.663
+      },
+      "errors": [
+        "type",
+        "category",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 11,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Sardi ke liye nayi sweater li 2900 ki",
+      "expected": {
+        "type": "expense",
+        "amount": 2900,
+        "category": "Shopping",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 2900.0,
+        "category": "Shopping",
+        "confidence": 0.1275,
+        "needs_review": true,
+        "latency_ms": 0.721
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 12,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Bukhar ke liye doctor se checkup karwaya 1200",
+      "expected": {
+        "type": "expense",
+        "amount": 1200,
+        "category": "Health",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 1200.0,
+        "category": "Health",
+        "confidence": 0.211,
+        "needs_review": true,
+        "latency_ms": 0.69
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 13,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Ami ne mahinay ka kharcha diya 7000",
+      "expected": {
+        "type": "income",
+        "amount": 7000,
+        "category": "Allowance",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 7000.0,
+        "category": "Allowance",
+        "confidence": 0.2192,
+        "needs_review": true,
+        "latency_ms": 0.72
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 14,
+      "bucket": "roman_urdu",
+      "language": "roman_ur",
+      "input_text": "Dukan ki sham ki kamai hui 21500",
+      "expected": {
+        "type": "income",
+        "amount": 21500,
+        "category": "Business",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 21500.0,
+        "category": "Business",
+        "confidence": 0.1594,
+        "needs_review": true,
+        "latency_ms": 0.695
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 15,
+      "bucket": "urdu_script",
+      "language": "ur",
+      "input_text": "دوستوں کے ساتھ چائے اور سموسے کھائے 500 روپے",
+      "expected": {
+        "type": "expense",
+        "amount": 500,
+        "category": "Food & Drinks",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 500.0,
+        "category": "Other Expense",
+        "confidence": 0.1172,
+        "needs_review": true,
+        "latency_ms": 0.704
+      },
+      "errors": [
+        "category",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 16,
+      "bucket": "urdu_script",
+      "language": "ur",
+      "input_text": "رکشے کا کرایہ دیا 300 روپے",
+      "expected": {
+        "type": "expense",
+        "amount": 300,
+        "category": "Transport & Fuel",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 300.0,
+        "category": "Transport & Fuel",
+        "confidence": 0.1114,
+        "needs_review": true,
+        "latency_ms": 0.649
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 17,
+      "bucket": "urdu_script",
+      "language": "ur",
+      "input_text": "انٹرنیٹ کا ماہانہ بل 2500 روپے ادا کیا",
+      "expected": {
+        "type": "expense",
+        "amount": 2500,
+        "category": "Bills & Utilities",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 2500.0,
+        "category": "Bills & Utilities",
+        "confidence": 0.1628,
+        "needs_review": true,
+        "latency_ms": 0.711
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 18,
+      "bucket": "urdu_script",
+      "language": "ur",
+      "input_text": "گھر کے لیے آٹا اور تیل خریدا 3600 روپے کا",
+      "expected": {
+        "type": "expense",
+        "amount": 3600,
+        "category": "Groceries",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 3600.0,
+        "category": "Bills & Utilities",
+        "confidence": 0.0957,
+        "needs_review": true,
+        "latency_ms": 0.677
+      },
+      "errors": [
+        "category",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 19,
+      "bucket": "urdu_script",
+      "language": "ur",
+      "input_text": "کالج کی فیس 12000 روپے جمع کروائی",
+      "expected": {
+        "type": "expense",
+        "amount": 12000,
+        "category": "Education",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 12000.0,
+        "category": "Freelance",
+        "confidence": 0.0939,
+        "needs_review": true,
+        "latency_ms": 0.634
+      },
+      "errors": [
+        "type",
+        "category",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 20,
+      "bucket": "urdu_script",
+      "language": "ur",
+      "input_text": "کلائنٹ سے فری لانس کام کے 22000 روپے ملے",
+      "expected": {
+        "type": "income",
+        "amount": 22000,
+        "category": "Freelance",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 22000.0,
+        "category": "Freelance",
+        "confidence": 0.1068,
+        "needs_review": true,
+        "latency_ms": 0.633
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 21,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Aaj Uber pe 650 lagay university jaatay hue",
+      "expected": {
+        "type": "expense",
+        "amount": 650,
+        "category": "Transport & Fuel",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 650.0,
+        "category": "Education",
+        "confidence": 0.0991,
+        "needs_review": true,
+        "latency_ms": 0.682
+      },
+      "errors": [
+        "category",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 22,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Client ne freelance project ke 25000 bhej diye",
+      "expected": {
+        "type": "income",
+        "amount": 25000,
+        "category": "Freelance",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 25000.0,
+        "category": "Freelance",
+        "confidence": 0.2043,
+        "needs_review": true,
+        "latency_ms": 0.644
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 23,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Pharmacy se vitamins aur painkiller liye 1150 ke",
+      "expected": {
+        "type": "expense",
+        "amount": 1150,
+        "category": "Health",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 1150.0,
+        "category": "Health",
+        "confidence": 0.107,
+        "needs_review": true,
+        "latency_ms": 0.995
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 24,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Assignment print aur spiral binding karwayi 340 ki",
+      "expected": {
+        "type": "expense",
+        "amount": 340,
+        "category": "Education",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 340.0,
+        "category": "Education",
+        "confidence": 0.2025,
+        "needs_review": true,
+        "latency_ms": 0.713
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 25,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Weekend pe cinema movie dekhi 1600 ki",
+      "expected": {
+        "type": "expense",
+        "amount": 1600,
+        "category": "Entertainment",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 1600.0,
+        "category": "Entertainment",
+        "confidence": 0.1541,
+        "needs_review": true,
+        "latency_ms": 0.674
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 26,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Online store se wireless mouse order kiya 2300",
+      "expected": {
+        "type": "expense",
+        "amount": 2300,
+        "category": "Shopping",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 2300.0,
+        "category": "Shopping",
+        "confidence": 0.1485,
+        "needs_review": true,
+        "latency_ms": 0.708
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 27,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Monthly job salary account mein transfer hui 58000",
+      "expected": {
+        "type": "income",
+        "amount": 58000,
+        "category": "Salary",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 58000.0,
+        "category": "Salary",
+        "confidence": 0.3175,
+        "needs_review": true,
+        "latency_ms": 0.717
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 28,
+      "bucket": "code_switched",
+      "language": "mixed",
+      "input_text": "Haircut aur beard trim karwaya salon se 550",
+      "expected": {
+        "type": "expense",
+        "amount": 550,
+        "category": "Other Expense",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 550.0,
+        "category": "Other Expense",
+        "confidence": 0.1317,
+        "needs_review": true,
+        "latency_ms": 0.679
+      },
+      "errors": [
+        "needs_review"
+      ]
+    },
+    {
+      "id": 29,
+      "bucket": "number_edge_cases",
+      "language": "roman_ur",
+      "input_text": "Panch sau ki biryani khayi",
+      "expected": {
+        "type": "expense",
+        "amount": 500,
+        "category": "Food & Drinks",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": null,
+        "category": "Food & Drinks",
+        "confidence": 0.188,
+        "needs_review": true,
+        "latency_ms": 0.695
+      },
+      "errors": [
+        "amount",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 30,
+      "bucket": "number_edge_cases",
+      "language": "roman_ur",
+      "input_text": "Dhai hazar ka bijli ka bill diya",
+      "expected": {
+        "type": "expense",
+        "amount": 2500,
+        "category": "Bills & Utilities",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": null,
+        "category": "Bills & Utilities",
+        "confidence": 0.2087,
+        "needs_review": true,
+        "latency_ms": 1.019
+      },
+      "errors": [
+        "amount",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 31,
+      "bucket": "number_edge_cases",
+      "language": "mixed",
+      "input_text": "Uber ride ke 1.5k lagay airport tak",
+      "expected": {
+        "type": "expense",
+        "amount": 1500,
+        "category": "Transport & Fuel",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": 1.5,
+        "category": "Transport & Fuel",
+        "confidence": 0.1098,
+        "needs_review": true,
+        "latency_ms": 1.182
+      },
+      "errors": [
+        "amount",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 32,
+      "bucket": "number_edge_cases",
+      "language": "mixed",
+      "input_text": "Ek lakh rupay ki business sale hui aaj",
+      "expected": {
+        "type": "income",
+        "amount": 100000,
+        "category": "Business",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": null,
+        "category": "Business",
+        "confidence": 0.1406,
+        "needs_review": true,
+        "latency_ms": 0.823
+      },
+      "errors": [
+        "amount",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 33,
+      "bucket": "number_edge_cases",
+      "language": "roman_ur",
+      "input_text": "Dedh hazar ki dawai li clinic se",
+      "expected": {
+        "type": "expense",
+        "amount": 1500,
+        "category": "Health",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "expense",
+        "amount": null,
+        "category": "Health",
+        "confidence": 0.1703,
+        "needs_review": true,
+        "latency_ms": 0.772
+      },
+      "errors": [
+        "amount",
+        "needs_review"
+      ]
+    },
+    {
+      "id": 34,
+      "bucket": "number_edge_cases",
+      "language": "mixed",
+      "input_text": "Bank account pe Rs. 450/- ka munafa mila",
+      "expected": {
+        "type": "income",
+        "amount": 450,
+        "category": "Other Income",
+        "needs_review": false
+      },
+      "predicted": {
+        "type": "income",
+        "amount": 450.0,
+        "category": "Other Income",
+        "confidence": 0.123,
+        "needs_review": true,
+        "latency_ms": 0.71
+      },
+      "errors": [
+        "needs_review"
+      ]
+    }
+  ],
+  "cross_validation": {
+    "n_splits": 5,
+    "accuracy_mean": 0.3071,
+    "accuracy_std": 0.0735,
+    "macro_f1_mean": 0.2774,
+    "macro_f1_std": 0.0829
+  },
+  "train_rows": 140,
+  "fit_time_ms": 55.09
+}
