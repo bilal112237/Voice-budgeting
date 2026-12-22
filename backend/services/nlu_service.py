@@ -121,7 +121,7 @@ CATEGORY_KEYWORDS = {
         "ur": ["سبزی", "پھل", "آٹا", "چاول", "دودھ", "دہی", "چینی", "راشن"],
     },
     "Shopping": {
-        "en": ["daraz", "shoes", "jootay", "shirt", "jacket", "sweater", "kapray", "kapde", "perfume", "headphones", "mobile cover"],
+        "en": ["daraz", "laptop","shoes", "jootay", "shirt", "jacket", "sweater", "kapray", "kapde", "perfume", "headphones", "mobile cover"],
         "ur": ["دراز", "جوتے", "کپڑے", "شاپنگ"],
     },
     "Health": {
