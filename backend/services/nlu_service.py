@@ -100,6 +100,7 @@ SPOKEN_NUMBER_MAP = [
     ("ڈھائی لاکھ", 250000),
     ("سوا لاکھ", 125000),
 ]
+SPOKEN_NUMBER_MAP.sort(key=lambda item: len(item[0]), reverse=True)
 
 # Unambiguous keywords for fast-path local classification (zero LLM call)
 CATEGORY_KEYWORDS = {
