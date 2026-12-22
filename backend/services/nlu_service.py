@@ -4,6 +4,17 @@ import re
 from groq import Groq
 from config import Config
 
+try:
+    from services.ai_algorithms import (
+        detect_amount_anomaly,
+        fuzzy_match_category_keyword,
+    )
+except ImportError:
+    from ai_algorithms import (
+        detect_amount_anomaly,
+        fuzzy_match_category_keyword,
+    )
+
 logger = logging.getLogger(__name__)
 
 URDU_DIGIT_TABLE = str.maketrans(
@@ -148,6 +159,29 @@ EXPENSE_CUE_WORDS = {
     "خرچ", "دیا", "دیے", "خریدا", "ڈلوایا",
 }
 
+# Precomputed index for fast Levenshtein DP typo repair (single English/Roman Urdu words >= 5 chars)
+SINGLE_WORD_EN_KEYWORDS = [
+    (cat, kw)
+    for cat, groups in CATEGORY_KEYWORDS.items()
+    for kw in groups["en"]
+    if " " not in kw and len(kw) >= 5
+]
+
+# Common words that should never be fuzzy-corrected into a category keyword
+FUZZY_SKIP_WORDS = (
+    BAILOUT_WORDS
+    | INCOME_CUE_WORDS
+    | EXPENSE_CUE_WORDS
+    | {w for phrase, _ in SPOKEN_NUMBER_MAP for w in phrase.split()}
+    | {
+        "short", "start", "smart", "water", "party", "money", "rupay", "rupees",
+        "today", "yesterday", "month", "weekly", "daily", "friend", "doston",
+        "office", "market", "bazar", "online", "transfer", "payment", "client",
+        "project", "order", "ordered", "delivery", "their", "there", "where",
+        "about", "after", "later", "total", "extra", "other", "kharcha",
+    }
+)
+
 
 def _get_groq_client() -> Groq:
     api_key = Config.GROQ_API_KEY
@@ -199,6 +233,8 @@ def _extract_amount_code(text: str) -> float | None:
 def _try_rule_based_parse(transcript: str) -> dict | None:
     """
     Fast path: resolves clear, unambiguous transactions in pure Python (<1 ms, 0 LLM tokens).
+    Tier 1A: exact keyword match.
+    Tier 1B: Levenshtein DP fuzzy repair if exact match finds 0 categories.
     Returns None whenever anything is ambiguous so the LLM takes over.
     """
     text_norm = transcript.translate(URDU_DIGIT_TABLE).strip()
@@ -214,12 +250,30 @@ def _try_rule_based_parse(transcript: str) -> dict | None:
     if amount is None:
         return None
 
+    # Tier 1A: Exact keyword matching
     matched_categories = []
     for category, kw_groups in CATEGORY_KEYWORDS.items():
         en_hit = any(_has_word(text_lower, kw, is_urdu=False) for kw in kw_groups["en"])
         ur_hit = any(_has_word(text_lower, kw, is_urdu=True) for kw in kw_groups["ur"])
         if en_hit or ur_hit:
             matched_categories.append(category)
+
+    used_fuzzy = False
+
+    # Tier 1B: Levenshtein DP phonetic typo repair (only if exact match found nothing)
+    if not matched_categories:
+        fuzzy_cats = set()
+        repaired_notes = []
+        for token in re.findall(r"[a-z]+", text_lower):
+            hit = fuzzy_match_category_keyword(token, SINGLE_WORD_EN_KEYWORDS, FUZZY_SKIP_WORDS)
+            if hit:
+                cat, kw, dist = hit
+                fuzzy_cats.add(cat)
+                repaired_notes.append(f"{token}->{kw}(d={dist})")
+        if len(fuzzy_cats) == 1:
+            matched_categories = list(fuzzy_cats)
+            used_fuzzy = True
+            logger.info("NLU fast-path (Levenshtein DP) repaired %s", ", ".join(repaired_notes))
 
     # Only trust fast-path when exactly one category matches
     if len(matched_categories) != 1:
@@ -237,17 +291,22 @@ def _try_rule_based_parse(transcript: str) -> dict | None:
         if any(_has_word(text_lower, w, is_urdu=any("\u0600" <= c <= "\u06FF" for c in w)) for w in EXPENSE_CUE_WORDS):
             return None
 
-    # Clean short description (max 60 chars)
     description = re.sub(r"\s+", " ", text_norm).strip()[:60]
+    confidence = 0.86 if used_fuzzy else 0.92
 
-    logger.info("NLU fast-path (rules) matched category=%s amount=%s", category, amount)
+    logger.info(
+        "NLU fast-path (%s) matched category=%s amount=%s",
+        "fuzzy-dp" if used_fuzzy else "rules",
+        category,
+        amount,
+    )
     return {
         "transcript": text_norm,
         "type": tx_type,
         "amount": amount,
         "category": category,
         "description": description,
-        "confidence": 0.92,
+        "confidence": confidence,
         "needs_review": False,
     }
 
@@ -353,17 +412,36 @@ def _normalize_result(raw: dict, transcript: str) -> dict:
     }
 
 
-def extract_transaction(transcript: str) -> dict:
-    """Stage 2 (NLU): Uses fast local rules first, falling back to Groq LLM when needed."""
+def _apply_anomaly_guard(result: dict, past_amounts: list[float] | None) -> dict:
+    """Flags statistical outliers (e.g., ASR hearing 50000 instead of 500) for user review."""
+    if not past_amounts:
+        return result
+    check = detect_amount_anomaly(result.get("amount"), past_amounts)
+    if check["is_anomaly"]:
+        logger.info(
+            "Z-score anomaly flagged amount=%s category=%s z=%s",
+            result.get("amount"),
+            result.get("category"),
+            check["z_score"],
+        )
+        result["needs_review"] = True
+    return result
+
+
+def extract_transaction(transcript: str, past_amounts: list[float] | None = None) -> dict:
+    """
+    Stage 2 (NLU): Uses fast local rules + Levenshtein DP typo repair first,
+    falling back to Groq LLM when needed, followed by optional Z-score anomaly detection.
+    """
     if not transcript or not transcript.strip():
         raise ValueError("Transcript cannot be empty.")
 
     cleaned_transcript = transcript.strip().translate(URDU_DIGIT_TABLE)
 
-    # 1. Try zero-cost deterministic fast path first
+    # 1. Try zero-cost deterministic fast path (exact rules + Levenshtein DP repair)
     rule_result = _try_rule_based_parse(cleaned_transcript)
     if rule_result is not None:
-        return rule_result
+        return _apply_anomaly_guard(rule_result, past_amounts)
 
     # 2. Fall back to Groq LLM for complex, ambiguous, or unseen phrasing
     logger.info("NLU falling back to Groq LLM for transcript: %s", cleaned_transcript[:60])
@@ -381,4 +459,5 @@ def extract_transaction(transcript: str) -> dict:
 
     content = completion.choices[0].message.content or "{}"
     parsed = json.loads(content)
-    return _normalize_result(parsed, cleaned_transcript)
+    normalized = _normalize_result(parsed, cleaned_transcript)
+    return _apply_anomaly_guard(normalized, past_amounts)
