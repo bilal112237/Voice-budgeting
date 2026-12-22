@@ -23,84 +23,88 @@ URDU_DIGIT_TABLE = str.maketrans(
 )
 
 # Longest phrases first so "dhai hazar" is replaced before "hazar"
-SPOKEN_NUMBER_MAP = [
-    ("saarhay teen hazar", 3500),
-    ("sarhay teen hazar", 3500),
-    ("saarhay do hazar", 2500),
-    ("paune do hazar", 1750),
-    ("pone do hazar", 1750),
-    ("sawa do hazar", 2250),
-    ("sawa hazar", 1250),
-    ("dedh hazar", 1500),
-    ("dairh hazar", 1500),
-    ("dhai hazar", 2500),
-    ("dhaai hazar", 2500),
-    ("dedh sau", 150),
-    ("dedh so", 150),
-    ("dhai sau", 250),
-    ("dhai so", 250),
-    ("panch hazar", 5000),
-    ("paanch hazar", 5000),
-    ("das hazar", 10000),
-    ("dus hazar", 10000),
-    ("bees hazar", 20000),
-    ("pachas hazar", 50000),
-    ("char hazar", 4000),
-    ("chaar hazar", 4000),
-    ("teen hazar", 3000),
-    ("do hazar", 2000),
-    ("ek hazar", 1000),
-    ("aik hazar", 1000),
-    ("ek lakh", 100000),
-    ("aik lakh", 100000),
-    ("panch sau", 500),
-    ("panch so", 500),
-    ("paanch sau", 500),
-    ("paanch so", 500),
-    ("char sau", 400),
-    ("char so", 400),
-    ("teen sau", 300),
-    ("teen so", 300),
-    ("do sau", 200),
-    ("do so", 200),
-    ("che sau", 600),
-    ("saat sau", 700),
-    ("aath sau", 800),
-    ("nau sau", 900),
-    ("ek sau", 100),
-    ("aik sau", 100),
-    ("paune do lakh", 175000),
-    ("pone do lakh", 175000),
-    ("sawa do lakh", 225000),
-    ("dhai lakh", 250000),
-    ("dedh lakh", 150000),
-    ("sawa lakh", 125000),
-    # Urdu script equivalents
-    ("ڈھائی ہزار", 2500),
-    ("ڈیڑھ ہزار", 1500),
-    ("سوا ہزار", 1250),
-    ("پانچ ہزار", 5000),
-    ("دس ہزار", 10000),
-    ("بیس ہزار", 20000),
-    ("پچاس ہزار", 50000),
-    ("چار ہزار", 4000),
-    ("تین ہزار", 3000),
-    ("دو ہزار", 2000),
-    ("پونے دو ہزار", 1750),
-    ("ایک ہزار", 1000),
-    ("ایک لاکھ", 100000),
-    ("پانچ سو", 500),
-    ("چار سو", 400),
-    ("تین سو", 300),
-    ("ڈھائی سو", 250),
-    ("دو سو", 200),
-    ("ڈیڑھ سو", 150),
-    ("پونے دو لاکھ", 175000),
-    ("ڈیڑھ لاکھ", 150000),
-    ("ڈھائی لاکھ", 250000),
-    ("سوا لاکھ", 125000),
-]
-SPOKEN_NUMBER_MAP.sort(key=lambda item: len(item[0]), reverse=True)
+URDU_MODIFIERS = {
+    "paune": -0.25, "pone": -0.25, "پونے": -0.25,
+    "sawa": 0.25, "سوا": 0.25,
+    "saarhay": 0.5, "sarhay": 0.5, "saadhay": 0.5, "sadhay": 0.5, "ساڑھے": 0.5,
+}
+
+URDU_SPECIAL = {
+    "dedh": 1.5, "dairh": 1.5, "ڈیڑھ": 1.5,
+    "dhai": 2.5, "dhaai": 2.5, "ڈھائی": 2.5,
+}
+
+URDU_BASE_NUMBERS = {
+    "ek": 1, "aik": 1, "ایک": 1,
+    "do": 2, "دو": 2,
+    "teen": 3, "تین": 3,
+    "char": 4, "chaar": 4, "چار": 4,
+    "panch": 5, "paanch": 5, "پانچ": 5,
+    "che": 6, "chay": 6, "چھ": 6,
+    "saat": 7, "سات": 7,
+    "aath": 8, "آٹھ": 8,
+    "nau": 9, "نو": 9,
+    "das": 10, "dus": 10, "دس": 10,
+    "gyarah": 11, "گیارہ": 11,
+    "barah": 12, "بارہ": 12,
+    "pandrah": 15, "پندرہ": 15,
+    "bees": 20, "بیس": 20,
+    "pachees": 25, "پچیس": 25,
+    "tees": 30, "تیس": 30,
+    "chalees": 40, "چالیس": 40,
+    "pachas": 50, "پچاس": 50,
+}
+
+URDU_UNITS = {
+    "sau": 100, "so": 100, "سو": 100,
+    "hazar": 1000, "hazaar": 1000, "ہزار": 1000,
+    "lakh": 100000, "lac": 100000, "لاکھ": 100000,
+    "crore": 10000000, "karor": 10000000, "کروڑ": 10000000,
+}
+
+
+def _regex_group(words) -> str:
+    return "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+
+
+_MOD_PAT = _regex_group(URDU_MODIFIERS)
+_SPEC_PAT = _regex_group(URDU_SPECIAL)
+_BASE_PAT = _regex_group(URDU_BASE_NUMBERS) + r"|\d+(?:\.\d+)?"
+_UNIT_PAT = _regex_group(URDU_UNITS)
+
+URDU_NUMBER_REGEX = re.compile(
+    rf"(?<!\w)(?:"
+    rf"(?P<spec>{_SPEC_PAT})\s+(?P<spec_unit>{_UNIT_PAT})"
+    rf"|(?P<mod>{_MOD_PAT})(?:\s+(?P<mod_base>{_BASE_PAT}))?\s+(?P<mod_unit>{_UNIT_PAT})"
+    rf"|(?P<base>{_BASE_PAT})\s+(?P<unit>{_UNIT_PAT})"
+    rf")(?!\w)"
+)
+
+
+def _expand_urdu_numbers(text: str) -> str:
+    """Applies simple (base + modifier) * unit formula to Urdu/Roman Urdu numbers."""
+    def _replace(m: re.Match) -> str:
+        if m.group("spec"):
+            val = URDU_SPECIAL[m.group("spec")] * URDU_UNITS[m.group("spec_unit")]
+            return f" {int(val) if val.is_integer() else val} "
+
+        if m.group("mod"):
+            offset = URDU_MODIFIERS[m.group("mod")]
+            base_tok = m.group("mod_base")
+            base = 1.0 if base_tok is None else float(URDU_BASE_NUMBERS.get(base_tok, base_tok))
+            val = (base + offset) * URDU_UNITS[m.group("mod_unit")]
+            return f" {int(val) if val.is_integer() else val} "
+
+        base_tok = m.group("base")
+        unit_tok = m.group("unit")
+        # Prevent English sentences like "I paid 500 so I left" from multiplying by 100
+        if unit_tok == "so" and re.fullmatch(r"\d+(?:\.\d+)?", base_tok):
+            return m.group(0)
+        base = float(URDU_BASE_NUMBERS.get(base_tok, base_tok))
+        val = base * URDU_UNITS[unit_tok]
+        return f" {int(val) if val.is_integer() else val} "
+
+    return URDU_NUMBER_REGEX.sub(_replace, text)
 
 # Unambiguous keywords for fast-path local classification (zero LLM call)
 CATEGORY_KEYWORDS = {
@@ -184,7 +188,10 @@ FUZZY_SKIP_WORDS = (
     BAILOUT_WORDS
     | INCOME_CUE_WORDS
     | EXPENSE_CUE_WORDS
-    | {w for phrase, _ in SPOKEN_NUMBER_MAP for w in phrase.split()}
+    | set(URDU_MODIFIERS)
+    | set(URDU_SPECIAL)
+    | set(URDU_BASE_NUMBERS)
+    | set(URDU_UNITS)
     | {
         "short", "start", "smart", "water", "party", "money", "rupay", "rupees",
         "today", "yesterday", "month", "weekly", "daily", "friend", "doston",
@@ -220,13 +227,7 @@ def _extract_amount_code(text: str) -> float | None:
     working = re.sub(r"\b(\d+(?:\.\d+)?)\s*k\b", _expand_k, working)
 
     # Expand known spoken Pakistani number phrases
-    for phrase, number in SPOKEN_NUMBER_MAP:
-        is_urdu = any("\u0600" <= ch <= "\u06FF" for ch in phrase)
-        if is_urdu:
-            if phrase in working:
-                working = working.replace(phrase, f" {number} ")
-        else:
-            working = re.sub(rf"\b{re.escape(phrase)}\b", f" {number} ", working)
+    working = _expand_urdu_numbers(working)
 
     # Strip commas inside numbers (e.g. 1,500 -> 1500)
     working = re.sub(r"(?<=\d),(?=\d{3}\b)", "", working)
@@ -459,13 +460,15 @@ def extract_transaction(transcript: str, past_amounts: list[float] | None = None
     logger.info("NLU falling back to Groq LLM for transcript: %s", cleaned_transcript[:60])
     client = _get_groq_client()
 
+    llm_input = _expand_urdu_numbers(cleaned_transcript.lower()).strip()
+
     completion = client.chat.completions.create(
         model=Config.NLU_MODEL,
         temperature=0.0,
         response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": _build_system_prompt()},
-            {"role": "user", "content": cleaned_transcript},
+            {"role": "user", "content": llm_input},
         ],
     )
 
