@@ -69,6 +69,13 @@ SPOKEN_NUMBER_MAP = [
     ("nau sau", 900),
     ("ek sau", 100),
     ("aik sau", 100),
+    # Roman Urdu (lakh)
+    ("paune do lakh", 175000),
+    ("pone do lakh", 175000),
+    ("sawa do lakh", 225000),
+    ("dhai lakh", 250000),
+    ("dedh lakh", 150000),
+    ("sawa lakh", 125000),
     # Urdu script equivalents
     ("ڈھائی ہزار", 2500),
     ("ڈیڑھ ہزار", 1500),
@@ -88,6 +95,11 @@ SPOKEN_NUMBER_MAP = [
     ("دو سو", 200),
     ("ڈیڑھ سو", 150),
     ("ڈھائی سو", 250),
+    ("پونے دو ہزار", 1750),
+    ("پونے دو لاکھ", 175000),
+    ("ڈیڑھ لاکھ", 150000),
+    ("ڈھائی لاکھ", 250000),
+    ("سوا لاکھ", 125000),
 ]
 
 # Unambiguous keywords for fast-path local classification (zero LLM call)
