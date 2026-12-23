@@ -25,7 +25,7 @@ URDU_DIGIT_TABLE = str.maketrans(
 # Longest phrases first so "dhai hazar" is replaced before "hazar"
 URDU_MODIFIERS = {
     "paune": -0.25, "pone": -0.25, "پونے": -0.25,
-    "sawa": 0.25, "سوا": 0.25,
+    "sawa": 0.25, "sawh": 0.25, "سوا": 0.25, "سوہ": 0.25, "سوه": 0.25, "سوھ": 0.25,
     "saarhay": 0.5, "sarhay": 0.5, "saadhay": 0.5, "sadhay": 0.5, "ساڑھے": 0.5,
 }
 
